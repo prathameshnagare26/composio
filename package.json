@@ -1,0 +1,2 @@
+{ "name": "oauth-setup-assistant", "private": true, "type": "module",
+  "dependencies": { "@anthropic-ai/sdk": "latest", "@netlify/functions": "latest" } }

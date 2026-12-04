@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OAuth App Setup Guides</title>
+<style>
+:root{--bg:#faf9f6;--card:#fff;--tx:#1d1d1b;--mu:#6b6b66;--bd:#e4e2dc;--ac:#2f5d50;--d:#2f7d4f;--u:#b4531a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--card:#222220;--tx:#ecebe6;--mu:#a09f98;--bd:#38372f;--ac:#7fc3ae;--d:#6fcf97;--u:#f0a064;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.6rem;margin:.2em 0}h2{font-size:1.1rem;margin:1.6em 0 .5em}
+.sub{color:var(--mu);margin:0 0 16px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+nav button,.gen button{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:999px;cursor:pointer;font:inherit}
+nav button.on,.gen button.go{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.k{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}
+.big{font-size:1.25rem;font-weight:650}
+.b{font-size:.7rem;font-weight:700;padding:1px 7px;border-radius:6px;border:1px solid;margin-right:6px;white-space:nowrap}
+.b.D{color:var(--d)}.b.U{color:var(--u)}.b.T{color:var(--ac)}
+.o{font-size:.7rem;font-weight:700;padding:1px 7px;border-radius:6px;background:var(--bd);margin-right:6px;white-space:nowrap}
+ol,ul{padding-left:0;list-style:none;margin:0}li{padding:8px 0;border-top:1px solid var(--bd)}li:first-child{border-top:0}
+a{color:var(--ac)}.src{font-size:.8rem}
+.scroll{overflow-x:auto}
+.gen input{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;margin:8px 0}
+pre{background:var(--bg);border:1px solid var(--bd);padding:10px;border-radius:8px;overflow-x:auto;font-size:.8rem;white-space:pre-wrap}
+</style></head><body><main>
+<h1>OAuth app setup guides</h1>
+<p class="sub">How hard is it to get an OAuth app approved for each provider, how long it takes, and who does what. Researched Dec 4, 2026.</p>
+<p class="sub"><span class="b T">Tested</span> hands-on attempt &nbsp; <span class="b D">Documented</span> provider source &nbsp; <span class="b U">Unverified</span> inferred or not found. <b>No claim here is Tested yet</b>: nothing was attempted against a live provider account.</p>
+<nav id="nav"></nav><div id="guide"></div>
+<h2>Generate a guide for another app</h2>
+<div class="card gen">
+<div class="k">App name or website</div>
+<input id="q" placeholder="e.g. Notion, HubSpot, https://developer.zoom.us" aria-label="App name or website">
+<button class="go" id="gobtn">Generate guide</button>
+<div id="genout" style="margin-top:12px"></div></div>
+</main>
+<script>
+const SRC={
+G1:"https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification",
+G2:"https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+G3:"https://support.google.com/cloud/answer/13463817",
+G4:"https://support.google.com/cloud/answer/15549945",
+G5:"https://developers.google.com/identity/protocols/oauth2/production-readiness/overview",
+S1:"https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+S2:"https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements/",
+S3:"https://trailhead.salesforce.com/content/learn/modules/slack-marketplace-app-submission/submit-your-app-to-the-slack-marketplace",
+L1:"https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review",
+L2:"https://learn.microsoft.com/en-us/linkedin/marketing/increasing-access",
+H1:"https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps"};
+const A="Agent can do",Y="You must do",P="Provider does";
+const G={
+github:{name:"GitHub",level:"Instant",gate:"None for OAuth Apps; optional org-owner approval",
+why:"Self-serve registration with no provider review. The real decision is OAuth App vs GitHub App.",
+time:"Under 1 hour to register. No approval wait.",effort:"1 human, 1 settings page",
+steps:[[Y,"Choose app type. GitHub recommends GitHub Apps (fine-grained permissions, short-lived tokens). An OAuth App is still preferred when you need enterprise-level resources.","D","H1"],
+[Y,"Register in Settings → Developer settings and set the callback URL.","U"],
+[A,"Draft the scope list. OAuth App tokens are limited via coarse scopes only; GitHub Apps request granular permissions.","D","H1"],
+[Provider ,"Org owners approve or deny when an organization application policy is active.","D","H1"]],
+nuances:[["An OAuth App acts as the signed-in user; a GitHub App uses its own bot identity when installed.","D","H1"],
+["OAuth tokens use the user’s 5,000 requests/hour rate limit and do not scale with installs.","D","H1"],
+["An OAuth App loses access when the granting user loses it and does not tell you.","D","H1"],
+["GitHub App user tokens can expire and be renewed with a refresh token.","D","H1"]],
+blockers:[["Org members see a request instead of an authorize button","An organization application policy is active","Ask an org owner to approve the app. Link: org Settings → Third-party access","org owner"]],
+unver:["Exact registration UI paths (not tested)","Some compared docs came from Enterprise Server versions; re-check against current cloud docs"]},
+slack:{name:"Slack",level:"Hours",gate:"Marketplace review (only for listing)",
+why:"Installing in your own workspace is quick. Marketplace listing adds a queue-based review with no fixed public timeline.",
+time:"Hours to build and install. Marketplace review time varies; Slack shows an estimate on the submission page.",effort:"1 developer plus listing, privacy and support pages",
+steps:[[Y,"Create the app and implement OAuth 2.0 install flow.","U"],
+[A,"Draft the short description, listing copy, scope justifications and security/compliance answers.","U"],
+[Y,"Prepare a testable install and submit from the app’s Submit to Slack Marketplace section.","D","S3"],
+[Provider,"Preliminary review checks OAuth works, then the functional review tests the app against guidelines.","D","S1"],
+[Y,"Address all feedback. Each resubmission resets your queue place.","D","S3"],
+[Y,"Publish at a time you choose after approval.","D","S1"]],
+nuances:[["Review can’t be skipped or accelerated to match a launch date.","D","S1"],
+["After publishing, the live version is locked; changing scopes or config means resubmitting.","D","S1"],
+["Unsuitable apps include those that export or back up message data, and coded workflows are not currently eligible.","D","S1"],
+["Verify enterprise OAuth connections match the customer’s expected domain.","D","S2"]],
+blockers:[["Feedback loop keeps restarting","Guidelines not met at submission","Read the guidelines before submitting; the queue resets on each resubmit","Slack Marketplace team"]],
+unver:["Actual review duration: no number found in sources","What limits apply to a distributed but unlisted app. My earlier claim that distribution requires Marketplace review was not confirmed; sources treat distributed and published apps as separate"]},
+google:{name:"Google (Gmail, Drive, Calendar)",level:"Weeks+",gate:"Scope-based verification (sensitive vs restricted)",
+why:"Testing mode is instant but capped. Sensitive scopes need review; restricted scopes add an annual third-party security assessment.",
+time:"Testing: minutes. Sensitive: docs say up to 10 days. Restricted: Google’s FAQ lists 6 weeks, before assessment work.",effort:"Cloud project, domain, privacy policy, demo video, plus a paid assessor if restricted",
+steps:[[Y,"Create a Cloud project, configure the consent screen and verify domain ownership.","D","G1"],
+[A,"Classify each scope as non-sensitive, sensitive or restricted and cut to minimum scopes.","D","G2"],
+[A,"Draft the privacy policy, scope justifications and demo video script. The policy must follow Limited Use requirements.","D","G2"],
+[Y,"Record the demo video and publish a public homepage and policy.","D","G1"],
+[Provider,"Automated brand verification (usually minutes), then data-access review.","D","G1"],
+[Y,"If restricted and you store data on servers, engage a Google-approved assessor (CASA framework). Repeat every 12 months.","D","G2"]],
+nuances:[["Testing mode: 100 test-user cap, and authorizations (including refresh tokens) expire after 7 days.","D","G4"],
+["Unapproved sensitive/restricted scopes: lifetime user cap that cannot be reset.","D","G4"],
+["Workspace admins can Block any app even if verified.","D","G5"],
+["Branding must be published before you can request data-access verification.","D","G1"],
+["Internal user type skips verification but only works inside your own organization.","D","G5"]],
+blockers:[["Rejected","Verification failed","Rejection breaks the unapproved scopes; fix and resubmit all materials","Google verification team"],
+["Privacy policy flagged","Broad wording blends restricted data with other data","Describe restricted-scope data separately","you"]],
+unver:["Assessment cost and vendor lead time (not found)","Current sensitive-scope timing in the FAQ table (value not retrieved)","Real-world rejection rates"]},
+linkedin:{name:"LinkedIn",level:"Weeks+",gate:"Partner/product access approval",
+why:"Useful APIs sit behind access requests that vet the company and use case; some have no fixed timeline.",
+time:"Community Management: unspecified. Matched Audiences: up to 60 days. Other restricted APIs: no fixed timeline.",effort:"Registered company, verified website, LinkedIn Page, screen recording",
+steps:[[Y,"Create the app in the Developer Portal and associate it with a verified LinkedIn Page.","D","L1"],
+[Y,"Confirm you are a registered legal organization with a commercial use case.","D","L1"],
+[A,"Draft the use-case description and access request answers.","U"],
+[Provider,"Development tier review. If rejected you must create a new app to reapply.","D","L1"],
+[Y,"For Standard tier, submit a screen recording showing full OAuth flow and posting.","D","L1"]],
+nuances:[["Development tier: 500 calls/app and 100/member per 24h; batch gets and webhooks disabled.","D","L2"],
+["Complete integration and testing within twelve months of access.","D","L2"],
+["Access can be suspended even after approval.","D","L1"],
+["Not every qualified applicant is upgraded.","D","L2"]],
+blockers:[["Rejected at Development tier","Did not meet qualifications","Create a new app and resubmit; the old app can’t reapply","LinkedIn developer support"]],
+unver:["Typical approval time for Community Management","Which sign-in products are self-serve (not covered by sources fetched)","Individual developers appear ineligible; confirm with LinkedIn"]}};
+const bd=l=>`<span class="b ${l}">${{D:"Documented",U:"Unverified",T:"Tested"}[l]}</span>`;
+const sr=s=>s?` <a class="src" href="${SRC[s]||esc(s)}" target="_blank" rel="noopener">source</a>`:"";
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function show(id){const g=G[id];if(!g)return;
+document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.id===id));
+location.hash=id;
+document.getElementById("guide").innerHTML=`<div class="card"><h2 style="margin:0">${g.name}</h2><p>${g.why}</p>
+<div class="grid"><div><div class="k">Difficulty</div><div class="big">${g.level}</div></div>
+<div><div class="k">Gate</div>${g.gate}</div><div><div class="k">Time</div>${g.time}</div><div><div class="k">Effort</div>${g.effort}</div></div></div>
+<h2>Steps</h2><div class="card"><ol>${g.steps.map(s=>`<li><span class="o">${s[0]}</span>${bd(s[2])}${s[1]}${sr(s[3])}</li>`).join("")}</ol></div>
+<h2>Nuances</h2><div class="card"><ul>${g.nuances.map(s=>`<li>${bd(s[1])}${s[0]}${sr(s[2])}</li>`).join("")}</ul></div>
+<h2>Blockers</h2><div class="card scroll"><ul>${g.blockers.map(b=>`<li><b>${b[0]}</b><br>Cause: ${b[1]}<br>Fix: ${b[2]}<br>Contact: ${b[3]}</li>`).join("")}</ul></div>
+<h2>What we couldn’t verify</h2><div class="card"><ul>${g.unver.map(u=>`<li>${bd("U")}${u}</li>`).join("")}</ul></div>`+(g.activity?`<h2>Research activity (${g.researched||""})</h2><div class="card"><ul>${g.activity.map(a=>`<li>${a}</li>`).join("")}</ul></div>`:"")}
+document.getElementById("nav").innerHTML=Object.keys(G).map(k=>`<button data-id="${k}">${G[k].name.split(" (")[0]}</button>`).join("");
+document.getElementById("nav").onclick=e=>{if(e.target.dataset.id)show(e.target.dataset.id)};
+show(G[location.hash.slice(1)]?location.hash.slice(1):"google");
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(G[h])show(h)});
+const ENDPOINT="/.netlify/functions/generate";
+document.getElementById("gobtn").onclick=async()=>{
+const q=document.getElementById("q").value.trim(),o=document.getElementById("genout");if(!q)return;
+if(!ENDPOINT){o.innerHTML=`<p>${bd("U")}Live generation isn’t connected in this hosted preview, because a published page can’t call a model or search. The agent needs a small backend. It would run these steps for <b>${esc(q)}</b>:</p>
+<ol><li>Find the provider’s developer docs and OAuth/app review pages</li><li>Extract endpoints, scopes, registration steps and review rules</li><li>Search for review timelines and rejection reports</li><li>Classify the gate type and fill the same schema as above</li><li>Tag every claim Documented or Unverified with its URL</li></ol>`;return}
+o.textContent="Researching…";
+try{const r=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({app:q})});
+const g=await r.json();if(!r.ok)throw new Error(g.error||"failed");G[g.id]=g;document.getElementById("nav").insertAdjacentHTML("beforeend",`<button data-id="${g.id}">${esc(g.name)}</button>`);show(g.id);o.textContent=""}
+catch(e){o.textContent="Generation failed: "+e.message}};
+</script></body></html>
